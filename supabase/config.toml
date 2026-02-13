@@ -1,0 +1,7 @@
+project_id = "stmkogrfgybhcmxrckjz"
+
+[functions.process-document]
+verify_jwt = false
+
+[functions.oracle-chat]
+verify_jwt = false
