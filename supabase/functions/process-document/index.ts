@@ -69,8 +69,9 @@ Deno.serve(async (req) => {
       textContent = `[Document: ${fileName}. File type: ${fileType}]`;
     }
 
-    // Chunk the text
-    const chunks = chunkText(textContent, 1500, 200);
+    // Sanitize and chunk the text
+    const cleanText = sanitizeText(textContent);
+    const chunks = chunkText(cleanText, 1500, 200);
 
     // Get document ID
     const { data: docData, error: docError } = await supabase
@@ -127,6 +128,20 @@ Deno.serve(async (req) => {
     });
   }
 });
+
+// Sanitize text to remove null bytes and invalid Unicode sequences that PostgreSQL rejects
+function sanitizeText(text: string): string {
+  return text
+    // Remove null bytes (\u0000) - PostgreSQL doesn't accept them
+    .replace(/\u0000/g, "")
+    // Remove other control characters except tab, newline, carriage return
+    .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    // Remove lone surrogates (invalid Unicode)
+    .replace(/[\uD800-\uDFFF]/g, "")
+    // Normalize whitespace
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 function chunkText(text: string, chunkSize: number, overlap: number): string[] {
   if (!text || text.length <= chunkSize) return [text];
