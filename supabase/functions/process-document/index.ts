@@ -17,6 +17,8 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const lovableApiKey = Deno.env.get("LOVABLE_API_KEY");
+
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Verify user
@@ -49,28 +51,41 @@ Deno.serve(async (req) => {
     let textContent = "";
 
     if (fileType === "text/plain" || fileName.endsWith(".txt")) {
+      // Plain text — read directly
       textContent = await fileData.text();
-    } else if (fileType === "application/pdf") {
-      const bytes = new Uint8Array(await fileData.arrayBuffer());
-      textContent = extractTextFromPDFBytes(bytes);
-      if (!textContent.trim()) {
-        textContent = `[PDF document: ${fileName}. Text extraction was limited. For best results, use plain text files.]`;
+    } else if (
+      fileType === "application/pdf" ||
+      fileType?.includes("wordprocessingml") ||
+      fileName.endsWith(".docx") ||
+      fileType?.includes("spreadsheetml") ||
+      fileName.endsWith(".xlsx") ||
+      fileType?.startsWith("image/")
+    ) {
+      // Use Gemini multimodal for PDFs, DOCX, XLSX, and images
+      if (lovableApiKey) {
+        textContent = await extractWithGemini(fileData, fileName, fileType, lovableApiKey);
       }
-    } else if (fileType?.includes("wordprocessingml") || fileName.endsWith(".docx")) {
-      textContent = await extractDocxText(fileData);
+
+      // Fallback for plain text extraction if AI fails or no API key
       if (!textContent.trim()) {
-        textContent = `[DOCX document: ${fileName}. Content indexed for reference.]`;
+        if (fileType === "application/pdf") {
+          textContent = extractTextFromPDFBytes(new Uint8Array(await fileData.arrayBuffer()));
+        } else if (fileType?.includes("wordprocessingml") || fileName.endsWith(".docx")) {
+          textContent = await extractDocxText(fileData);
+        }
       }
-    } else if (fileType?.includes("spreadsheetml") || fileName.endsWith(".xlsx")) {
-      textContent = `[Excel document: ${fileName}. Indexed for reference. For best results with tabular data, describe the contents in a text file.]`;
-    } else if (fileType?.startsWith("image/")) {
-      textContent = `[Image document: ${fileName}. The document has been noted in the knowledge base.]`;
+
+      if (!textContent.trim()) {
+        textContent = `[Documento: ${fileName}. Tipo: ${fileType}. O conteúdo foi armazenado mas não pôde ser extraído automaticamente.]`;
+      }
     } else {
-      textContent = `[Document: ${fileName}. File type: ${fileType}]`;
+      textContent = `[Documento: ${fileName}. Tipo: ${fileType}]`;
     }
 
-    // Sanitize and chunk the text
+    // Sanitize text to remove invalid Unicode sequences that PostgreSQL rejects
     const cleanText = sanitizeText(textContent);
+
+    // Chunk the text
     const chunks = chunkText(cleanText, 1500, 200);
 
     // Get document ID
@@ -110,7 +125,7 @@ Deno.serve(async (req) => {
     const message = e instanceof Error ? e.message : String(e);
     console.error("process-document error:", message);
 
-    // Try to update document status to error
+    // Update document status to error
     try {
       if (filePath) {
         const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -129,22 +144,100 @@ Deno.serve(async (req) => {
   }
 });
 
-// Sanitize text to remove null bytes and invalid Unicode sequences that PostgreSQL rejects
+// ─── AI Extraction with Gemini Multimodal ───────────────────────────────────
+
+async function extractWithGemini(
+  blob: Blob,
+  fileName: string,
+  fileType: string,
+  apiKey: string
+): Promise<string> {
+  try {
+    const arrayBuffer = await blob.arrayBuffer();
+    const bytes = new Uint8Array(arrayBuffer);
+
+    // Convert to base64 in chunks to avoid stack overflow
+    const chunkSize = 8192;
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    const base64Data = btoa(binary);
+
+    // Determine MIME type for the data URL
+    const mimeType = fileType || "application/octet-stream";
+
+    const prompt = `Você é um extrator de texto profissional. Extraia TODO o conteúdo textual deste documento chamado "${fileName}".
+
+Instruções:
+- Extraia todo o texto do corpo do documento
+- Para TABELAS: formate como texto simples com colunas separadas por " | " e linhas separadas por quebra de linha
+- Para GRÁFICOS e IMAGENS: descreva o conteúdo em detalhes (dados, legendas, títulos, valores)
+- Para CABEÇALHOS e RODAPÉS: inclua o texto
+- Para LISTAS: mantenha a formatação de lista
+- NÃO adicione comentários ou explicações extras
+- NÃO diga "Este documento contém..." — apenas retorne o conteúdo extraído diretamente
+
+Retorne apenas o conteúdo extraído, sem introdução.`;
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: prompt,
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mimeType};base64,${base64Data}`,
+                },
+              },
+            ],
+          },
+        ],
+        max_tokens: 16000,
+      }),
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error("Gemini extraction error:", response.status, errText);
+      return "";
+    }
+
+    const result = await response.json();
+    return result.choices?.[0]?.message?.content || "";
+  } catch (e) {
+    console.error("extractWithGemini error:", e);
+    return "";
+  }
+}
+
+// ─── Sanitize ────────────────────────────────────────────────────────────────
+
 function sanitizeText(text: string): string {
   return text
-    // Remove null bytes (\u0000) - PostgreSQL doesn't accept them
-    .replace(/\u0000/g, "")
-    // Remove other control characters except tab, newline, carriage return
-    .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
-    // Remove lone surrogates (invalid Unicode)
-    .replace(/[\uD800-\uDFFF]/g, "")
-    // Normalize whitespace
+    .replace(/\u0000/g, "") // Remove null bytes
+    .replace(/[\x01-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "") // Remove invalid control chars
+    .replace(/[\uD800-\uDFFF]/g, "") // Remove lone surrogates
     .replace(/\s+/g, " ")
     .trim();
 }
 
+// ─── Chunking ─────────────────────────────────────────────────────────────────
+
 function chunkText(text: string, chunkSize: number, overlap: number): string[] {
-  if (!text || text.length <= chunkSize) return [text];
+  if (!text || text.length <= chunkSize) return text ? [text] : [];
   const chunks: string[] = [];
   let start = 0;
   while (start < text.length) {
@@ -155,10 +248,12 @@ function chunkText(text: string, chunkSize: number, overlap: number): string[] {
   return chunks;
 }
 
+// ─── Fallback: PDF byte extraction ──────────────────────────────────────────
+
 function extractTextFromPDFBytes(bytes: Uint8Array): string {
   const text = new TextDecoder("latin1").decode(bytes);
   const textParts: string[] = [];
-  const regex = /\(([^)]*)\)/g;
+  const regex = /\(([^)]{1,500})\)/g;
   let match;
   while ((match = regex.exec(text)) !== null) {
     const decoded = match[1]
@@ -167,12 +262,14 @@ function extractTextFromPDFBytes(bytes: Uint8Array): string {
       .replace(/\\t/g, "\t")
       .replace(/\\\\/g, "\\")
       .replace(/\\'/g, "'");
-    if (decoded.trim().length > 1) {
+    if (decoded.trim().length > 2) {
       textParts.push(decoded);
     }
   }
   return textParts.join(" ").replace(/\s+/g, " ").trim();
 }
+
+// ─── Fallback: DOCX extraction ───────────────────────────────────────────────
 
 async function extractDocxText(blob: Blob): Promise<string> {
   try {
