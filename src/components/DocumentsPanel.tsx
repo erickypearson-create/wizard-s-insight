@@ -59,6 +59,14 @@ const DocumentsPanel = () => {
     onError: () => toast.error("Failed to delete document"),
   });
 
+  const sanitizeFileName = (name: string) => {
+    return name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // remove acentos
+      .replace(/[^a-zA-Z0-9._-]/g, "_") // substitui caracteres especiais por _
+      .replace(/_+/g, "_"); // colapsa múltiplos _ em um só
+  };
+
   const handleUpload = useCallback(
     async (files: FileList | null) => {
       if (!files || files.length === 0) return;
@@ -78,7 +86,8 @@ const DocumentsPanel = () => {
         }
 
         try {
-          const filePath = `${session.user.id}/${Date.now()}_${file.name}`;
+          const safeName = sanitizeFileName(file.name);
+          const filePath = `${session.user.id}/${Date.now()}_${safeName}`;
           const { error: uploadError } = await supabase.storage
             .from("documents")
             .upload(filePath, file);
