@@ -2,53 +2,57 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
 
 @layer base {
   :root {
-    --background: 220 20% 7%;
-    --foreground: 40 20% 90%;
+    /* Wizard Brand: Deep Navy Blue background */
+    --background: 225 62% 14%;
+    --foreground: 0 0% 97%;
 
-    --card: 220 18% 10%;
-    --card-foreground: 40 20% 90%;
+    --card: 225 55% 18%;
+    --card-foreground: 0 0% 97%;
 
-    --popover: 220 18% 12%;
-    --popover-foreground: 40 20% 90%;
+    --popover: 225 55% 20%;
+    --popover-foreground: 0 0% 97%;
 
-    --primary: 38 80% 55%;
-    --primary-foreground: 220 20% 7%;
+    /* Primary: Wizard Red */
+    --primary: 350 90% 45%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 15% 15%;
-    --secondary-foreground: 40 15% 75%;
+    --secondary: 225 45% 24%;
+    --secondary-foreground: 0 0% 85%;
 
-    --muted: 220 12% 14%;
-    --muted-foreground: 220 10% 50%;
+    --muted: 225 40% 22%;
+    --muted-foreground: 225 20% 60%;
 
-    --accent: 38 60% 40%;
-    --accent-foreground: 40 20% 95%;
+    /* Accent: lighter red/crimson */
+    --accent: 350 75% 55%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 18%;
-    --input: 220 15% 16%;
-    --ring: 38 80% 55%;
+    --border: 225 40% 25%;
+    --input: 225 40% 20%;
+    --ring: 350 90% 45%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 220 20% 8%;
-    --sidebar-foreground: 40 15% 75%;
-    --sidebar-primary: 38 80% 55%;
-    --sidebar-primary-foreground: 220 20% 7%;
-    --sidebar-accent: 220 15% 13%;
-    --sidebar-accent-foreground: 40 15% 80%;
-    --sidebar-border: 220 15% 15%;
-    --sidebar-ring: 38 80% 55%;
+    /* Sidebar: slightly darker navy */
+    --sidebar-background: 225 65% 11%;
+    --sidebar-foreground: 0 0% 85%;
+    --sidebar-primary: 350 90% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 225 50% 18%;
+    --sidebar-accent-foreground: 0 0% 90%;
+    --sidebar-border: 225 45% 20%;
+    --sidebar-ring: 350 90% 45%;
 
-    /* Custom tokens */
-    --oracle-glow: 38 90% 60%;
-    --oracle-glow-muted: 38 50% 25%;
-    --surface-elevated: 220 18% 12%;
+    /* Custom tokens — Wizard brand */
+    --oracle-glow: 350 90% 50%;
+    --oracle-glow-muted: 350 60% 25%;
+    --surface-elevated: 225 55% 20%;
     --success: 150 60% 40%;
     --success-foreground: 150 60% 90%;
   }
@@ -65,25 +69,31 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cinzel', serif;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
   }
 }
 
 @layer utilities {
   .oracle-glow {
-    box-shadow: 0 0 20px hsl(var(--oracle-glow) / 0.15), 0 0 60px hsl(var(--oracle-glow) / 0.05);
+    box-shadow: 0 0 24px hsl(var(--oracle-glow) / 0.20), 0 0 60px hsl(var(--oracle-glow) / 0.06);
   }
 
   .oracle-glow-text {
-    text-shadow: 0 0 20px hsl(var(--oracle-glow) / 0.4);
+    text-shadow: 0 0 16px hsl(var(--oracle-glow) / 0.35);
   }
 
   .oracle-border {
-    border-color: hsl(var(--oracle-glow) / 0.2);
+    border-color: hsl(var(--oracle-glow) / 0.25);
   }
 
   .glass-surface {
-    background: hsl(var(--surface-elevated) / 0.6);
+    background: hsl(var(--surface-elevated) / 0.65);
     backdrop-filter: blur(12px);
+  }
+
+  /* Wizard brand stripe accent */
+  .wizard-stripe {
+    background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(350 75% 38%) 100%);
   }
 }

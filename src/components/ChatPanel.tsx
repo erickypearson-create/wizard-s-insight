@@ -94,7 +94,7 @@ const ChatPanel = () => {
     <div className="flex flex-col h-full">
       {/* Header */}
       <header className="p-6 border-b border-border">
-        <h1 className="text-2xl font-serif text-primary oracle-glow-text">Wizard Oracle</h1>
+        <h1 className="text-2xl font-display text-primary oracle-glow-text">Wizard Oracle</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Ask questions about methodology, mythology, lesson plans & more
         </p>
@@ -104,10 +104,10 @@ const ChatPanel = () => {
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center animate-fade-in">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4 oracle-glow">
-              <Sparkles className="text-primary" size={28} />
+            <div className="w-16 h-16 rounded-full wizard-stripe flex items-center justify-center mb-4 oracle-glow">
+              <Sparkles className="text-white" size={28} />
             </div>
-            <h2 className="text-xl font-serif text-foreground mb-2">Consult the Oracle</h2>
+            <h2 className="text-xl font-display text-foreground mb-2">Consult the Oracle</h2>
             <p className="text-muted-foreground max-w-md text-sm">
               Ask any question about Wizard methodology, mythology, lesson plans, or internal processes. 
               Answers are drawn exclusively from uploaded documents.
