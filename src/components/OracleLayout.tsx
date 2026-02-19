@@ -23,8 +23,9 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
     <div className="flex h-screen bg-background">
       {/* Sidebar */}
       <aside className="w-16 flex flex-col items-center py-6 border-r border-border bg-sidebar gap-6">
-        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center oracle-glow">
-          <span className="font-serif text-primary text-lg font-bold">W</span>
+        {/* Wizard "W" logo mark */}
+        <div className="w-10 h-10 rounded-lg wizard-stripe flex items-center justify-center oracle-glow">
+          <span className="font-display text-white text-lg font-bold">W</span>
         </div>
 
         <nav className="flex flex-col gap-2 flex-1 mt-4">
@@ -32,7 +33,7 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
             onClick={() => onTabChange("chat")}
             className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
               activeTab === "chat"
-                ? "bg-primary/15 text-primary"
+                ? "bg-primary/20 text-primary"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary"
             }`}
             title="Ask Oracle"
@@ -43,7 +44,7 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
             onClick={() => onTabChange("documents")}
             className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
               activeTab === "documents"
-                ? "bg-primary/15 text-primary"
+                ? "bg-primary/20 text-primary"
                 : "text-muted-foreground hover:text-foreground hover:bg-secondary"
             }`}
             title="Documents"

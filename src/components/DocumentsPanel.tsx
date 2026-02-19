@@ -135,7 +135,7 @@ const DocumentsPanel = () => {
     <div className="flex flex-col h-full">
       {/* Header */}
       <header className="p-6 border-b border-border">
-        <h1 className="text-2xl font-serif text-primary oracle-glow-text">Knowledge Base</h1>
+        <h1 className="text-2xl font-display text-primary oracle-glow-text">Knowledge Base</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Upload and manage documents for the Oracle
         </p>

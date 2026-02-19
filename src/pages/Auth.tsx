@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Sparkles } from "lucide-react";
+
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -41,10 +41,10 @@ const Auth = () => {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 oracle-glow">
-            <Sparkles className="text-primary" size={28} />
+          <div className="w-16 h-16 rounded-full wizard-stripe flex items-center justify-center mx-auto mb-4 oracle-glow">
+            <span className="font-display text-white text-2xl font-bold">W</span>
           </div>
-          <h1 className="text-3xl font-serif text-primary oracle-glow-text">Wizard Oracle</h1>
+          <h1 className="text-3xl font-display text-primary oracle-glow-text">Wizard Oracle</h1>
           <p className="text-sm text-muted-foreground mt-2">Your internal knowledge assistant</p>
         </div>
 
