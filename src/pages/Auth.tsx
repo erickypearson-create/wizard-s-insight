@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import wizardLogo from "@/assets/wizard-logo.png";
 
 
 const Auth = () => {
@@ -41,10 +42,7 @@ const Auth = () => {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full wizard-stripe flex items-center justify-center mx-auto mb-4 oracle-glow">
-            <span className="font-display text-white text-2xl font-bold">W</span>
-          </div>
-          <h1 className="text-3xl font-display text-primary oracle-glow-text">Wizard Oracle</h1>
+          <img src={wizardLogo} alt="Wizard by Pearson" className="h-16 mx-auto mb-4 object-contain" />
           <p className="text-sm text-muted-foreground mt-2">Your internal knowledge assistant</p>
         </div>
 

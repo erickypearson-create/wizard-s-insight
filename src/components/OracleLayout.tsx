@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Scroll, MessageSquare, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
+import wizardEagle from "@/assets/wizard-eagle.png";
 import { toast } from "sonner";
 
 interface OracleLayoutProps {
@@ -24,9 +25,7 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
       {/* Sidebar */}
       <aside className="w-16 flex flex-col items-center py-6 border-r border-border bg-sidebar gap-6">
         {/* Wizard "W" logo mark */}
-        <div className="w-10 h-10 rounded-lg wizard-stripe flex items-center justify-center oracle-glow">
-          <span className="font-display text-white text-lg font-bold">W</span>
-        </div>
+        <img src={wizardEagle} alt="Wizard" className="w-10 h-10 rounded-lg object-contain" />
 
         <nav className="flex flex-col gap-2 flex-1 mt-4">
           <button
