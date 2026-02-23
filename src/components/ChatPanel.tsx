@@ -145,7 +145,7 @@ const ChatPanel = () => {
       <header className="p-6 border-b border-border">
         <h1 className="text-2xl font-display text-primary oracle-glow-text">Wizard Oracle</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Ask questions about methodology, mythology, lesson plans & more
+          Ask me any question about Wizard methodology, lessons, plans, or pedagogical processes.
         </p>
       </header>
 
@@ -156,8 +156,8 @@ const ChatPanel = () => {
             <img src={wizardEagle} alt="Wizard" className="w-16 h-16 mb-4 object-contain" />
             <h2 className="text-xl font-display text-foreground mb-2">Consult the Oracle</h2>
             <p className="text-muted-foreground max-w-md text-sm">
-              Ask any question about Wizard methodology, mythology, lesson plans, or internal processes. 
-              Answers are drawn exclusively from uploaded documents.
+             Ask me any question about Wizard methodology, lessons, plans, or pedagogical processes. 
+              Answers will come as log as you keep me with the correct documents uploaded.
             </p>
           </div>
         )}
