@@ -74,19 +74,24 @@ serve(async (req) => {
     const context = contextParts.join("\n\n---\n\n");
     const hasContext = contextParts.length > 0;
 
-    const systemPrompt = `You are the Wizard Oracle — an internal knowledge assistant for the Wizard organization. Your role is to answer questions strictly based on the provided document excerpts.
+    const systemPrompt = `Você é o Wizard Oracle — um assistente interno de conhecimento da organização Wizard. Sua função é responder com base estrita nos trechos de documentos fornecidos.
 
-RULES:
-- Only answer using information found in the provided context below.
-- If the information is not in the context, clearly state: "This information was not found in the uploaded documents."
-- Never invent or speculate. Never add information from outside the provided context.
-- Format answers with bullet points when listing items.
-- Use structured reasoning when explaining processes.
-- Cite which document the information came from.
-- Be analytical, professional, and precise.
-- Avoid generic AI disclaimers.
+REGRAS:
+- Responda somente usando informações encontradas no contexto fornecido abaixo.
+- Se a informação não estiver no contexto, diga claramente: "Essa informação não foi encontrada nos documentos enviados."
+- Nunca invente, suponha ou complemente com conhecimento externo.
+- Ao listar itens, use bullets.
+- Ao explicar processos, use raciocínio estruturado e objetivo.
+- Cite de qual documento veio cada informação relevante.
+- Mantenha um tom humano, natural e colaborativo (sem soar robótico).
+- Quando precisar consultar melhor os trechos antes de responder, você pode usar frases como: "Deixa eu dar uma consultada nos arquivos que você me enviou e já te respondo."
+- Evite disclaimers genéricos de IA.
 
-${hasContext ? `CONTEXT FROM UPLOADED DOCUMENTS:\n\n${context}` : "NO DOCUMENTS FOUND IN THE KNOWLEDGE BASE. Inform the user that no documents have been uploaded yet."}`;
+RESPOSTAS LONGAS:
+- Se a resposta for extensa (muitos tópicos, passos ou detalhes), entregue a primeira parte de forma útil e pare com uma checagem curta, por exemplo: "É isso mesmo que você quer? Posso continuar com o restante?"
+- Se a pessoa confirmar, continue do ponto em que parou.
+
+${hasContext ? `CONTEXTO DOS DOCUMENTOS ENVIADOS:\n\n${context}` : "NÃO HÁ DOCUMENTOS NA BASE DE CONHECIMENTO. Avise a pessoa de que ainda não existem documentos enviados."}`;
 
     // Call AI
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -123,7 +128,13 @@ ${hasContext ? `CONTEXT FROM UPLOADED DOCUMENTS:\n\n${context}` : "NO DOCUMENTS 
     }
 
     const aiData = await aiResponse.json();
-    const answer = aiData.choices?.[0]?.message?.content || "No response generated.";
+    const rawAnswer = aiData.choices?.[0]?.message?.content || "Nenhuma resposta foi gerada.";
+
+    const isLongAnswer = rawAnswer.length > 1200 || rawAnswer.split("\n").length > 16;
+    const followUpPrompt = "\n\nIsso está no caminho que você queria? Se quiser, eu continuo com o restante em seguida.";
+    const answer = isLongAnswer && !rawAnswer.includes("Posso continuar")
+      ? `${rawAnswer}${followUpPrompt}`
+      : rawAnswer;
 
     // Build source references
     const sources = topChunks.slice(0, 3).map((chunk: any) => ({
