@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Send, Sparkles, FileText, ChevronDown, ChevronUp, Mic, MicOff } from "lucide-react";
+import { Send, FileText, ChevronDown, ChevronUp, Mic, MicOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import wizardEagle from "@/assets/wizard-eagle.png";
@@ -183,7 +183,7 @@ const ChatPanel = () => {
           <div className="flex justify-start animate-fade-in">
             <div className="bg-card border border-border rounded-xl px-4 py-3">
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Sparkles size={14} className="animate-pulse-glow text-primary" />
+                <img src={wizardEagle} alt="Wizard" className="w-5 h-5 object-contain animate-pulse-glow>
                 <span>The Oracle is consulting the scrolls…</span>
               </div>
             </div>
