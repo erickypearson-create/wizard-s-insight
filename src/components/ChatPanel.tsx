@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Send, Sparkles, FileText, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import wizardLogo from "@/assets/wizard-logo.png";
 
 type Message = {
   role: "user" | "assistant";
@@ -104,9 +105,7 @@ const ChatPanel = () => {
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center animate-fade-in">
-            <div className="w-16 h-16 rounded-full wizard-stripe flex items-center justify-center mb-4 oracle-glow">
-              <Sparkles className="text-white" size={28} />
-            </div>
+            <img src={wizardLogo} alt="Wizard by Pearson" className="h-14 mb-4 object-contain" />
             <h2 className="text-xl font-display text-foreground mb-2">Consult the Oracle</h2>
             <p className="text-muted-foreground max-w-md text-sm">
               Ask any question about Wizard methodology, mythology, lesson plans, or internal processes. 
