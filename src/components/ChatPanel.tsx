@@ -157,7 +157,7 @@ const ChatPanel = () => {
             <h2 className="text-xl font-display text-foreground mb-2">Consult the Oracle</h2>
             <p className="text-muted-foreground max-w-md text-sm">
              Ask me any question about Wizard methodology, lessons, plans, or pedagogical processes. 
-              Answers will come as log as you keep me with the correct documents uploaded.
+              Answers will come as long as you keep me with the correct documents uploaded.
             </p>
           </div>
         )}
