@@ -130,7 +130,7 @@ ${hasContext ? `CONTEXTO DOS DOCUMENTOS ENVIADOS:\n\n${context}` : "NÃO HÁ DOC
     const aiData = await aiResponse.json();
     const rawAnswer = aiData.choices?.[0]?.message?.content || "Nenhuma resposta foi gerada.";
 
-    const isLongAnswer = rawAnswer.length > 1200 || rawAnswer.split("\n").length > 16;
+    const isLongAnswer = rawAnswer.length > 800 || rawAnswer.split("\n").length > 16;
     const followUpPrompt = "\n\nIsso está no caminho que você queria? Se quiser, eu continuo com o restante em seguida.";
     const answer = isLongAnswer && !rawAnswer.includes("Posso continuar")
       ? `${rawAnswer}${followUpPrompt}`
