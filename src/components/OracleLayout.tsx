@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Scroll, MessageSquare, LogOut } from "lucide-react";
+import { Scroll, MessageSquare, LogOut, BrainCircuit } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import wizardEagle from "@/assets/wizard-eagle.png";
@@ -7,8 +7,8 @@ import { toast } from "sonner";
 
 interface OracleLayoutProps {
   children: React.ReactNode;
-  activeTab: "chat" | "documents";
-  onTabChange: (tab: "chat" | "documents") => void;
+  activeTab: "chat" | "documents" | "quiz";
+  onTabChange: (tab: "chat" | "documents" | "quiz") => void;
 }
 
 const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) => {
@@ -49,6 +49,17 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
             title="Documents"
           >
             <Scroll size={20} />
+          </button>
+          <button
+            onClick={() => onTabChange("quiz")}
+            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
+              activeTab === "quiz"
+                ? "bg-primary/20 text-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+            }`}
+            title="Quiz"
+          >
+            <BrainCircuit size={20} />
           </button>
         </nav>
 
