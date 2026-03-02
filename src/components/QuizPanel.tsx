@@ -48,6 +48,7 @@ const QuizPanel = () => {
   const [correctCount, setCorrectCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [justLeveledUp, setJustLeveledUp] = useState<string | null>(null);
+  const [askedQuestions, setAskedQuestions] = useState<string[]>([]);
 
   const fetchQuestion = useCallback(async () => {
     setLoading(true);
@@ -66,7 +67,7 @@ const QuizPanel = () => {
           "Content-Type": "application/json",
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ action: "generate" }),
+        body: JSON.stringify({ action: "generate", previousQuestions: askedQuestions }),
       });
 
       if (resp.status === 429) { toast.error("Limite de requisições. Tente novamente em breve."); setLoading(false); return; }
@@ -82,18 +83,24 @@ const QuizPanel = () => {
       if (data.error) throw new Error(data.error);
 
       setQuestion(data);
+      setAskedQuestions((prev) => [...prev, data.question]);
     } catch (e) {
       console.error(e);
       toast.error("Erro ao gerar pergunta");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [askedQuestions]);
 
-  const handleAnswer = async (answer: string) => {
-    if (!question || result) return;
+  const handleSelectAnswer = (answer: string) => {
+    if (result || loading) return;
     setSelectedAnswer(answer);
+  };
+
+  const handleConfirmAnswer = async () => {
+    if (!question || !selectedAnswer || result) return;
     setLoading(true);
+    const answer = selectedAnswer;
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -150,6 +157,7 @@ const QuizPanel = () => {
     setStarted(true);
     setCorrectCount(0);
     setTotalCount(0);
+    setAskedQuestions([]);
     fetchQuestion();
   };
 
@@ -287,7 +295,7 @@ const QuizPanel = () => {
                 return (
                   <button
                     key={i}
-                    onClick={() => handleAnswer(opt)}
+                    onClick={() => handleSelectAnswer(opt)}
                     disabled={!!result || loading}
                     className={`w-full text-left px-4 py-3 rounded-xl border ${borderClass} transition-all disabled:cursor-default flex items-start gap-3`}
                   >
@@ -301,6 +309,20 @@ const QuizPanel = () => {
                 );
               })}
             </div>
+
+            {/* Confirm button */}
+            {selectedAnswer && !result && (
+              <div className="mt-5 flex justify-center animate-fade-in">
+                <button
+                  onClick={handleConfirmAnswer}
+                  disabled={loading}
+                  className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-all disabled:opacity-50"
+                >
+                  {loading ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />}
+                  Confirmar Resposta
+                </button>
+              </div>
+            )}
 
             {/* Result explanation */}
             {result && (
