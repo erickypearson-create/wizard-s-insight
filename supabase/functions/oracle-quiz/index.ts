@@ -24,7 +24,7 @@ serve(async (req) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) throw new Error("Unauthorized");
 
-    const { action, answer, questionData } = await req.json();
+    const { action, answer, questionData, previousQuestions } = await req.json();
 
     // Action: "generate" = new question, "check" = check answer
     if (action === "check") {
@@ -94,9 +94,13 @@ Responda APENAS com um JSON válido (sem markdown):
       return `[${doc}]: ${c.content.slice(0, 600)}`;
     }).join("\n\n---\n\n");
 
+    const prevList = Array.isArray(previousQuestions) && previousQuestions.length > 0
+      ? `\n\nIMPORTANTE: NÃO repita nenhuma das perguntas abaixo já feitas:\n${previousQuestions.map((q: string, i: number) => `${i + 1}. ${q}`).join("\n")}\n\nCrie uma pergunta DIFERENTE sobre outro aspecto do conteúdo.`
+      : "";
+
     const genPrompt = `Você é um gerador de quiz da Wizard by Pearson. Com base nos trechos de documentos abaixo, crie UMA pergunta de múltipla escolha (4 alternativas, sendo apenas 1 correta).
 
-A pergunta deve testar conhecimento real sobre o conteúdo dos documentos. Varie os temas entre metodologia, processos, planos de aula, técnicas pedagógicas, etc.
+A pergunta deve testar conhecimento real sobre o conteúdo dos documentos. Varie os temas entre metodologia, processos, planos de aula, técnicas pedagógicas, etc.${prevList}
 
 CONTEXTO DOS DOCUMENTOS:
 ${context}
