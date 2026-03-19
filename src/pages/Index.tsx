@@ -40,7 +40,7 @@ const Index = () => {
 
   return (
     <OracleLayout activeTab={activeTab} onTabChange={setActiveTab}>
-      {activeTab === "chat" ? <ChatPanel /> : activeTab === "documents" ? <DocumentsPanel /> : <QuizPanel />}
+      {activeTab === "chat" ? <ChatPanel /> : activeTab === "documents" ? <DocumentsPanel /> : activeTab === "quiz" ? <QuizPanel /> : <QuizMakerPanel />}
     </OracleLayout>
   );
 };
