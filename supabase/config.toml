@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.oracle-chat]
 verify_jwt = false
+
+[functions.quiz-maker]
+verify_jwt = false
