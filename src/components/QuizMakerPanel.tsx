@@ -85,10 +85,14 @@ const QuizMakerPanel = () => {
       }
       const base64 = btoa(binary);
 
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 145000);
+
       const resp = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/quiz-maker`,
         {
           method: "POST",
+          signal: controller.signal,
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
@@ -96,6 +100,8 @@ const QuizMakerPanel = () => {
           body: JSON.stringify({ pdfBase64: base64, fileName: file.name }),
         }
       );
+
+      clearTimeout(timeout);
 
       if (resp.status === 429) {
         toast.error("Limite de requisições. Tente novamente em breve.");
@@ -125,7 +131,11 @@ const QuizMakerPanel = () => {
       toast.success(`${data.exercises.length} exercícios extraídos do PDF!`);
     } catch (e: any) {
       console.error(e);
-      toast.error(e.message || "Erro ao processar o arquivo");
+      if (e.name === "AbortError") {
+        toast.error("O PDF é muito grande. Tente um arquivo menor (menos páginas).");
+      } else {
+        toast.error(e.message || "Erro ao processar o arquivo");
+      }
     } finally {
       setUploading(false);
     }
