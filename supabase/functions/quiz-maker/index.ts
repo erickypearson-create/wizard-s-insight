@@ -53,14 +53,18 @@ Return ONLY valid JSON (no markdown, no code blocks):
   ]
 }`;
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+
     const aiResp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
+      signal: controller.signal,
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-flash-lite",
         messages: [
           {
             role: "user",
@@ -77,6 +81,8 @@ Return ONLY valid JSON (no markdown, no code blocks):
         ],
       }),
     });
+
+    clearTimeout(timeout);
 
     if (!aiResp.ok) {
       if (aiResp.status === 429) {
