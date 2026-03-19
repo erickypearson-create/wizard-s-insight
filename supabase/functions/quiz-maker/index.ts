@@ -25,9 +25,17 @@ For each exercise, convert it into an interactive multiple-choice format. The ty
 - "Choose the correct option" → keep as multiple choice
 - "Match the halves" → convert each match into a multiple choice question (e.g. "Complete: 'Let's come ___'" with options being the possible halves)
 - "Put in order" → convert into multiple choice where the question shows scrambled words and options are possible correct sentences
-- "Write what you see" / image-based → describe what the image shows and create a vocabulary question
+- "Write what you see" / image-based → DESCRIBE IN DETAIL what the image shows directly in the question text (e.g. "The picture shows a woman cooking in a kitchen. What is she doing?"). The student will NOT see the image, so your description must be vivid and complete enough for them to answer.
 - "Circle the correct option" → convert to multiple choice with the correct/incorrect words
-- "Choose according to the picture" → create a question about what the picture shows
+- "Choose according to the picture" → DESCRIBE THE IMAGE IN DETAIL in the question (e.g. "In the picture, there is a boy riding a bicycle in a park. Based on this scene, choose the correct sentence."). Be very specific about colors, actions, objects, people, and context visible in the image.
+
+CRITICAL RULE FOR IMAGE-BASED EXERCISES:
+Since images cannot be displayed to the student, you MUST embed a rich, detailed description of the image directly into the "question" field. Include:
+- What objects/people are visible
+- What actions are happening
+- Colors, positions, expressions if relevant
+- Any text visible in the image
+The description should be enclosed in brackets like: [Image description: A tall man wearing a blue shirt is standing next to a red car in front of a house]
 
 RULES:
 1. Each exercise MUST have exactly 4 options (A, B, C, D)
@@ -45,14 +53,13 @@ Return ONLY valid JSON (no markdown, no code blocks):
       "type": "multiple_choice",
       "pageNumber": 1,
       "instruction": "Brief instruction for the student",
-      "question": "The question text",
+      "question": "The question text (include [Image description: ...] if the original exercise had an image)",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswer": "The exact text of the correct option",
       "explanation": "Brief explanation of why this is correct"
     }
   ]
 }`;
-
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 120000);
 
