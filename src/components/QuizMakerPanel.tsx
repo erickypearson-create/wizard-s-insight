@@ -131,7 +131,11 @@ const QuizMakerPanel = () => {
       toast.success(`${data.exercises.length} exercícios extraídos do PDF!`);
     } catch (e: any) {
       console.error(e);
-      toast.error(e.message || "Erro ao processar o arquivo");
+      if (e.name === "AbortError") {
+        toast.error("O PDF é muito grande. Tente um arquivo menor (menos páginas).");
+      } else {
+        toast.error(e.message || "Erro ao processar o arquivo");
+      }
     } finally {
       setUploading(false);
     }
