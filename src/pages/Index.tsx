@@ -8,7 +8,7 @@ import QuizPanel from "@/components/QuizPanel";
 import QuizMakerPanel from "@/components/QuizMakerPanel";
 
 const Index = () => {
-  const [activeTab, setActiveTab] = useState<"chat" | "documents" | "quiz">("chat");
+  const [activeTab, setActiveTab] = useState<"chat" | "documents" | "quiz" | "quiz-maker">("chat");
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
