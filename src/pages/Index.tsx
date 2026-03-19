@@ -5,6 +5,7 @@ import OracleLayout from "@/components/OracleLayout";
 import ChatPanel from "@/components/ChatPanel";
 import DocumentsPanel from "@/components/DocumentsPanel";
 import QuizPanel from "@/components/QuizPanel";
+import QuizMakerPanel from "@/components/QuizMakerPanel";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"chat" | "documents" | "quiz">("chat");
