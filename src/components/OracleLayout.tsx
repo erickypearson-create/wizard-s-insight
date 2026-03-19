@@ -63,6 +63,17 @@ const OracleLayout = ({ children, activeTab, onTabChange }: OracleLayoutProps) =
           >
             <BrainCircuit size={20} />
           </button>
+          <button
+            onClick={() => onTabChange("quiz-maker")}
+            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
+              activeTab === "quiz-maker"
+                ? "bg-primary/20 text-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+            }`}
+            title="Quiz Maker"
+          >
+            <ClipboardList size={20} />
+          </button>
         </nav>
 
         <button
